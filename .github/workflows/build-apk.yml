@@ -15,6 +15,10 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Unpack android.zip
+        run: |
+          unzip -o android.zip
+
       - name: Prepare optional release keystore
         env:
           MGY_KEYSTORE_BASE64: ${{ secrets.MGY_KEYSTORE_BASE64 }}
@@ -41,7 +45,13 @@ jobs:
             bash -lc '
               set -euo pipefail
               yes | pkg update || true
-              yes | pkg install openjdk-17 kotlin aapt aapt2 d8 apksigner android-tools zip binutils curl
+              yes | pkg install openjdk-17 kotlin aapt aapt2 d8 apksigner android-tools zip binutils curl unrar
+              if [ -f /repo/src.rar ]; then
+                unrar x -o+ /repo/src.rar /repo/
+              fi
+              if [ -f /repo/third_party.rar ]; then
+                unrar x -o+ /repo/third_party.rar /repo/
+              fi
               if [ -f /signing/mgy-release.jks ]; then
                 export PRIMO_KEYSTORE=/signing/mgy-release.jks
                 export PRIMO_KS_PASS="$MGY_KEYSTORE_PASSWORD"
